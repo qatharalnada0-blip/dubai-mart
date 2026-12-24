@@ -1,0 +1,441 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated POS user with role-based permissions (ADMIN or CASHIER).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "role": { "type": "string", "enum": ["ADMIN", "CASHIER"] },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "active", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Finished bakery product category.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 80 },
+        "sortOrder": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "sortOrder", "active", "createdAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Ready-made bakery product sold at POS.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "sku": { "type": "string", "maxLength": 64 },
+        "barcode": { "type": "string", "maxLength": 64 },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "categoryName": { "type": "string", "maxLength": 80 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "purchaseCost": { "type": "number" },
+        "sellingPrice": { "type": "number" },
+        "currentStock": { "type": "number" },
+        "minStock": { "type": "number" },
+        "unit": { "type": "string", "enum": ["piece", "kg", "g", "box", "packet"] },
+        "expiryDate": { "type": "string", "maxLength": 32 },
+        "description": { "type": "string", "maxLength": 500 },
+        "hasRecipe": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "sku", "categoryId", "categoryName", "purchaseCost", "sellingPrice", "currentStock", "minStock", "unit", "active", "createdAt", "updatedAt"]
+    },
+    "FinishedInventory": {
+      "title": "FinishedInventory",
+      "description": "Finished goods valuation and stock tracking record.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "maxLength": 128 },
+        "productName": { "type": "string", "maxLength": 120 },
+        "quantity": { "type": "number" },
+        "unitCost": { "type": "number" },
+        "totalValue": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "productName", "quantity", "unitCost", "totalValue", "updatedAt"]
+    },
+    "RawMaterial": {
+      "title": "RawMaterial",
+      "description": "Bakery ingredient with unit conversion and weighted-average costing.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "sku": { "type": "string", "maxLength": 64 },
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "supplierName": { "type": "string", "maxLength": 120 },
+        "purchaseQty": { "type": "number" },
+        "purchaseUnit": { "type": "string", "enum": ["kg", "g", "L", "ml", "piece", "packet", "box"] },
+        "purchasePrice": { "type": "number" },
+        "baseUnit": { "type": "string", "enum": ["g", "ml", "piece", "packet", "box"] },
+        "currentStockBase": { "type": "number" },
+        "minStockBase": { "type": "number" },
+        "costPerBaseUnit": { "type": "number" },
+        "expiryDate": { "type": "string", "maxLength": 32 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "sku", "purchaseUnit", "purchasePrice", "baseUnit", "currentStockBase", "minStockBase", "costPerBaseUnit", "active", "createdAt", "updatedAt"]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Immutable inventory ledger movement.",
+      "type": "object",
+      "properties": {
+        "itemType": { "type": "string", "enum": ["finished", "raw"] },
+        "itemId": { "type": "string", "maxLength": 128 },
+        "itemName": { "type": "string", "maxLength": 120 },
+        "movementType": { "type": "string", "enum": ["SALE", "PRODUCTION_IN", "PRODUCTION_OUT", "PURCHASE_IN", "RETURN_IN", "WASTAGE", "ADJUSTMENT"] },
+        "quantityDelta": { "type": "number" },
+        "unit": { "type": "string", "maxLength": 16 },
+        "unitCost": { "type": "number" },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "performedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["itemType", "itemId", "itemName", "movementType", "quantityDelta", "unit", "unitCost", "performedBy", "createdAt"]
+    },
+    "Recipe": {
+      "title": "Recipe",
+      "description": "Recipe linking finished product to raw material quantities.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "maxLength": 128 },
+        "productName": { "type": "string", "maxLength": 120 },
+        "yieldQty": { "type": "number" },
+        "yieldUnit": { "type": "string", "maxLength": 16 },
+        "ingredients": { "type": "array" },
+        "totalBatchCost": { "type": "number" },
+        "costPerUnit": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 400 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "productName", "yieldQty", "yieldUnit", "ingredients", "totalBatchCost", "costPerUnit", "updatedAt"]
+    },
+    "ProductionBatch": {
+      "title": "ProductionBatch",
+      "description": "Completed bakery production batch record.",
+      "type": "object",
+      "properties": {
+        "batchNumber": { "type": "string", "maxLength": 64 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "productName": { "type": "string", "maxLength": 120 },
+        "recipeId": { "type": "string", "maxLength": 128 },
+        "producedQty": { "type": "number" },
+        "wastageQty": { "type": "number" },
+        "damagedQty": { "type": "number" },
+        "sellableQty": { "type": "number" },
+        "totalCost": { "type": "number" },
+        "costPerUnit": { "type": "number" },
+        "productionDate": { "type": "string", "maxLength": 32 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["batchNumber", "productId", "productName", "recipeId", "producedQty", "wastageQty", "damagedQty", "sellableQty", "totalCost", "costPerUnit", "productionDate", "createdBy", "createdAt"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Bakery ingredient or finished goods supplier.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 120 },
+        "address": { "type": "string", "maxLength": 300 },
+        "totalPurchases": { "type": "number" },
+        "totalPaid": { "type": "number" },
+        "balance": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 400 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "phone", "totalPurchases", "totalPaid", "balance", "active", "createdAt", "updatedAt"]
+    },
+    "Purchase": {
+      "title": "Purchase",
+      "description": "Supplier purchase invoice.",
+      "type": "object",
+      "properties": {
+        "invoiceNumber": { "type": "string", "maxLength": 64 },
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "supplierName": { "type": "string", "maxLength": 120 },
+        "items": { "type": "array" },
+        "totalAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "remainingBalance": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["PAID", "PARTIAL", "UNPAID"] },
+        "purchaseDate": { "type": "string", "maxLength": 32 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["invoiceNumber", "supplierId", "supplierName", "items", "totalAmount", "paidAmount", "remainingBalance", "paymentStatus", "purchaseDate", "createdBy", "createdAt"]
+    },
+    "PurchasePayment": {
+      "title": "PurchasePayment",
+      "description": "Payment made against a supplier invoice.",
+      "type": "object",
+      "properties": {
+        "purchaseId": { "type": "string", "maxLength": 128 },
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "supplierName": { "type": "string", "maxLength": 120 },
+        "amount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["CASH", "CARD", "BANK_TRANSFER", "OTHER"] },
+        "paymentDate": { "type": "string", "maxLength": 32 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["purchaseId", "supplierId", "supplierName", "amount", "paymentMethod", "paymentDate", "createdBy", "createdAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Registered customer with purchase totals and credit balance.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "address": { "type": "string", "maxLength": 300 },
+        "totalPurchases": { "type": "number" },
+        "outstandingBalance": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 400 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "phone", "totalPurchases", "outstandingBalance", "active", "createdAt", "updatedAt"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "Completed POS sale transaction with idempotency key and COGS.",
+      "type": "object",
+      "properties": {
+        "invoiceNumber": { "type": "string", "maxLength": 64 },
+        "idempotencyKey": { "type": "string", "maxLength": 128 },
+        "cashierId": { "type": "string", "maxLength": 128 },
+        "cashierName": { "type": "string", "maxLength": 100 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "subtotal": { "type": "number" },
+        "itemDiscountTotal": { "type": "number" },
+        "orderDiscount": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "grandTotal": { "type": "number" },
+        "totalCogs": { "type": "number" },
+        "grossProfit": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["CASH", "CARD", "BANK_TRANSFER", "OTHER", "SPLIT", "CREDIT"] },
+        "payments": { "type": "array" },
+        "amountReceived": { "type": "number" },
+        "changeGiven": { "type": "number" },
+        "creditAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["COMPLETED", "RETURNED", "PARTIAL_RETURN"] },
+        "notes": { "type": "string", "maxLength": 400 },
+        "registerId": { "type": "string", "maxLength": 128 },
+        "clientCreatedAt": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["invoiceNumber", "idempotencyKey", "cashierId", "cashierName", "subtotal", "itemDiscountTotal", "orderDiscount", "taxAmount", "grandTotal", "totalCogs", "grossProfit", "paymentMethod", "payments", "amountReceived", "changeGiven", "creditAmount", "status", "createdAt"]
+    },
+    "SaleItem": {
+      "title": "SaleItem",
+      "description": "Individual product line sold within a sale invoice.",
+      "type": "object",
+      "properties": {
+        "saleId": { "type": "string", "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "maxLength": 64 },
+        "cashierId": { "type": "string", "maxLength": 128 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "productName": { "type": "string", "maxLength": 120 },
+        "categoryName": { "type": "string", "maxLength": 80 },
+        "qty": { "type": "number" },
+        "unit": { "type": "string", "maxLength": 16 },
+        "unitPrice": { "type": "number" },
+        "unitCost": { "type": "number" },
+        "discount": { "type": "number" },
+        "lineTotal": { "type": "number" },
+        "returnedQty": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["saleId", "invoiceNumber", "cashierId", "productId", "productName", "categoryName", "qty", "unit", "unitPrice", "unitCost", "discount", "lineTotal", "returnedQty", "createdAt"]
+    },
+    "SaleReturn": {
+      "title": "SaleReturn",
+      "description": "Approved sales return and refund record.",
+      "type": "object",
+      "properties": {
+        "returnNumber": { "type": "string", "maxLength": 64 },
+        "saleId": { "type": "string", "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "maxLength": 64 },
+        "items": { "type": "array" },
+        "totalRefund": { "type": "number" },
+        "refundMethod": { "type": "string", "enum": ["CASH", "CARD", "BANK_TRANSFER", "OTHER"] },
+        "reason": { "type": "string", "maxLength": 300 },
+        "restockedQty": { "type": "number" },
+        "wastageQty": { "type": "number" },
+        "approvedBy": { "type": "string", "maxLength": 128 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["returnNumber", "saleId", "invoiceNumber", "items", "totalRefund", "refundMethod", "reason", "restockedQty", "wastageQty", "approvedBy", "createdBy", "createdAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Business operating expense.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 150 },
+        "category": { "type": "string", "maxLength": 80 },
+        "amount": { "type": "number" },
+        "expenseDate": { "type": "string", "maxLength": 32 },
+        "paymentMethod": { "type": "string", "enum": ["CASH", "CARD", "BANK_TRANSFER", "OTHER"] },
+        "description": { "type": "string", "maxLength": 400 },
+        "receiptUrl": { "type": "string", "maxLength": 1000 },
+        "registerId": { "type": "string", "maxLength": 128 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "amount", "expenseDate", "paymentMethod", "createdBy", "createdAt"]
+    },
+    "CashRegister": {
+      "title": "CashRegister",
+      "description": "Daily cash register shift session.",
+      "type": "object",
+      "properties": {
+        "openedBy": { "type": "string", "maxLength": 128 },
+        "openedByName": { "type": "string", "maxLength": 100 },
+        "openedAt": { "type": "string", "format": "date-time" },
+        "openingCash": { "type": "number" },
+        "status": { "type": "string", "enum": ["OPEN", "CLOSED"] },
+        "closedBy": { "type": "string", "maxLength": 128 },
+        "closedAt": { "type": "string", "format": "date-time" },
+        "expectedCash": { "type": "number" },
+        "actualCash": { "type": "number" },
+        "cashDifference": { "type": "number" }
+      },
+      "required": ["openedBy", "openedByName", "openedAt", "openingCash", "status"]
+    },
+    "CashMovement": {
+      "title": "CashMovement",
+      "description": "Cash drawer inflow or outflow.",
+      "type": "object",
+      "properties": {
+        "registerId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["OPENING", "SALE", "EXPENSE", "CASH_IN", "PAYOUT", "REFUND", "ADJUSTMENT"] },
+        "amount": { "type": "number" },
+        "description": { "type": "string", "maxLength": 300 },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["registerId", "type", "amount", "description", "createdBy", "createdAt"]
+    },
+    "DailyClosing": {
+      "title": "DailyClosing",
+      "description": "Permanent immutable end-of-day register closing report.",
+      "type": "object",
+      "properties": {
+        "registerId": { "type": "string", "maxLength": 128 },
+        "closingDate": { "type": "string", "maxLength": 32 },
+        "openingCash": { "type": "number" },
+        "cashSales": { "type": "number" },
+        "cardSales": { "type": "number" },
+        "otherSales": { "type": "number" },
+        "cashExpenses": { "type": "number" },
+        "cashRefunds": { "type": "number" },
+        "cashIn": { "type": "number" },
+        "cashPaidOut": { "type": "number" },
+        "expectedClosingCash": { "type": "number" },
+        "actualCashCounted": { "type": "number" },
+        "cashDifference": { "type": "number" },
+        "totalOrders": { "type": "number" },
+        "dailySales": { "type": "number" },
+        "dailyExpenses": { "type": "number" },
+        "closedBy": { "type": "string", "maxLength": 128 },
+        "closedByName": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["registerId", "closingDate", "openingCash", "cashSales", "cardSales", "otherSales", "cashExpenses", "cashRefunds", "expectedClosingCash", "actualCashCounted", "cashDifference", "totalOrders", "dailySales", "dailyExpenses", "closedBy", "closedByName", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable operational audit log.",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "maxLength": 80 },
+        "entityType": { "type": "string", "maxLength": 64 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 500 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "userName": { "type": "string", "maxLength": 100 },
+        "userRole": { "type": "string", "enum": ["ADMIN", "CASHIER"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["action", "entityType", "entityId", "details", "userId", "userName", "userRole", "createdAt"]
+    },
+    "Settings": {
+      "title": "Settings",
+      "description": "Application configuration document (business, pos, inventory, financial).",
+      "type": "object",
+      "properties": {
+        "section": { "type": "string", "enum": ["business", "pos", "inventory", "financial"] },
+        "data": { "type": "object" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["section", "data", "updatedBy", "updatedAt"]
+    },
+    "SyncQueueItem": {
+      "title": "SyncQueueItem",
+      "description": "Offline sync idempotency record.",
+      "type": "object",
+      "properties": {
+        "idempotencyKey": { "type": "string", "maxLength": 128 },
+        "deviceId": { "type": "string", "maxLength": 128 },
+        "operationType": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["SYNCED", "FAILED"] },
+        "syncedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["idempotencyKey", "deviceId", "operationType", "status", "syncedAt", "createdBy"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "User profiles and RBAC roles." },
+    "/categories/{categoryId}": { "schema": { "$ref": "#/entities/Category" }, "description": "Product categories." },
+    "/products/{productId}": { "schema": { "$ref": "#/entities/Product" }, "description": "Ready-made bakery products." },
+    "/finishedInventory/{productId}": { "schema": { "$ref": "#/entities/FinishedInventory" }, "description": "Finished goods valuation ledger." },
+    "/rawMaterials/{materialId}": { "schema": { "$ref": "#/entities/RawMaterial" }, "description": "Raw materials inventory." },
+    "/stockMovements/{movementId}": { "schema": { "$ref": "#/entities/StockMovement" }, "description": "Stock movement history." },
+    "/recipes/{recipeId}": { "schema": { "$ref": "#/entities/Recipe" }, "description": "Bakery product recipes." },
+    "/productionBatches/{batchId}": { "schema": { "$ref": "#/entities/ProductionBatch" }, "description": "Production batches." },
+    "/suppliers/{supplierId}": { "schema": { "$ref": "#/entities/Supplier" }, "description": "Suppliers directory." },
+    "/purchases/{purchaseId}": { "schema": { "$ref": "#/entities/Purchase" }, "description": "Purchase invoices." },
+    "/purchasePayments/{paymentId}": { "schema": { "$ref": "#/entities/PurchasePayment" }, "description": "Supplier payments." },
+    "/customers/{customerId}": { "schema": { "$ref": "#/entities/Customer" }, "description": "Customer directory." },
+    "/sales/{saleId}": { "schema": { "$ref": "#/entities/Sale" }, "description": "POS sales invoices." },
+    "/saleItems/{itemId}": { "schema": { "$ref": "#/entities/SaleItem" }, "description": "POS sale line items." },
+    "/saleReturns/{returnId}": { "schema": { "$ref": "#/entities/SaleReturn" }, "description": "Sales returns and refunds." },
+    "/expenses/{expenseId}": { "schema": { "$ref": "#/entities/Expense" }, "description": "Business expenses." },
+    "/cashRegisters/{registerId}": { "schema": { "$ref": "#/entities/CashRegister" }, "description": "Cash register sessions." },
+    "/cashMovements/{movementId}": { "schema": { "$ref": "#/entities/CashMovement" }, "description": "Cash drawer movements." },
+    "/dailyClosings/{closingId}": { "schema": { "$ref": "#/entities/DailyClosing" }, "description": "Permanent end-of-day closing reports." },
+    "/auditLogs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Audit logs." },
+    "/settings/{sectionId}": { "schema": { "$ref": "#/entities/Settings" }, "description": "Application settings." },
+    "/syncQueue/{syncId}": { "schema": { "$ref": "#/entities/SyncQueueItem" }, "description": "Idempotent offline sync records." }
+  }
+}

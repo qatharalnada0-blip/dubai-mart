@@ -1,0 +1,6 @@
+{
+  "name": "Dubai Mart Sweets & Bakers POS",
+  "description": "Complete POS, Bakery Production, Raw Material & Finished Inventory, Supplier Purchases, Cash Register, Accounting, and Thermal Printing PWA for Dubai Mart Sweets & Bakers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
